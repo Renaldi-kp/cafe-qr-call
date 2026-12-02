@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -180,16 +180,16 @@
 
     <div class="btn-grid">
         <button class="action-btn btn-primary" onclick="sendCall('CALL_WAITER')">
-            <span>🔔 Panggil Waitress</span>
-            <span>→</span>
+            <span>?? Panggil Waitress</span>
+            <span>?</span>
         </button>
         <button class="action-btn btn-secondary" onclick="sendCall('REQUEST_BILL')">
-            <span>🧾 Minta Bill / Pembayaran</span>
-            <span>→</span>
+            <span>?? Minta Bill / Pembayaran</span>
+            <span>?</span>
         </button>
         <button class="action-btn btn-secondary" onclick="sendCall('EXTRA_ITEMS')">
-            <span>🍴 Minta Alat Makan / Tambahan</span>
-            <span>→</span>
+            <span>?? Minta Alat Makan / Tambahan</span>
+            <span>?</span>
         </button>
     </div>
 
@@ -236,7 +236,7 @@
             .catch(err => {
                 document.getElementById('tableBadge').innerText = 'MEJA TIDAK VALID';
                 actionButtons.forEach(b => b.disabled = true);
-                showStatus(`❌ ${err.message}`, true);
+                showStatus(`? ${err.message}`, true);
             });
     }
 
@@ -255,11 +255,11 @@
             document.getElementById('notes').value = '';
 
             let sisa = 15;
-            showStatus(`✅ Panggilan terkirim! Tunggu sebentar ya (${sisa}d).`);
+            showStatus(`? Panggilan terkirim! Tunggu sebentar ya (${sisa}d).`);
             const timer = setInterval(() => {
                 sisa -= 1;
                 if (sisa > 0) {
-                    showStatus(`✅ Panggilan terkirim! Tunggu sebentar ya (${sisa}d).`);
+                    showStatus(`? Panggilan terkirim! Tunggu sebentar ya (${sisa}d).`);
                 } else {
                     clearInterval(timer);
                     statusBox.style.display = 'none';
@@ -268,10 +268,11 @@
             }, 1000);
         })
         .catch(err => {
-            showStatus(`❌ ${err.message}`, true);
+            showStatus(`? ${err.message}`, true);
             actionButtons.forEach(b => b.disabled = false);
         });
     }
 </script>
+<script src="/demo-adapter.js"></script>
 </body>
 </html>

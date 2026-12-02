@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -90,10 +90,10 @@
 <body>
 <div class="container">
     <div class="top">
-        <h1>🪑 Manajemen Meja Kafe</h1>
+        <h1>?? Manajemen Meja Kafe</h1>
         <div class="nav-links">
-            <a href="/qr.html">📱 Lihat & Cetak QR</a>
-            <a href="/waitress.html">🛎️ Dashboard Waitress</a>
+            <a href="/qr.html">?? Lihat & Cetak QR</a>
+            <a href="/waitress.html">??? Dashboard Waitress</a>
         </div>
     </div>
 
@@ -169,10 +169,10 @@
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Gagal menambah meja');
             input.value = '';
-            showMsg(`✅ Meja "${table_number}" ditambahkan & QR siap dicetak.`);
+            showMsg(`? Meja "${table_number}" ditambahkan & QR siap dicetak.`);
             loadTables();
         })
-        .catch(err => showMsg(`❌ ${err.message}`, true));
+        .catch(err => showMsg(`? ${err.message}`, true));
     }
 
     function deleteTable(id, number) {
@@ -180,12 +180,13 @@
         fetch(`/api/tables/${id}`, { method: 'DELETE' })
             .then(res => res.json())
             .then(() => {
-                showMsg(`🗑️ Meja ${number} dihapus.`);
+                showMsg(`??? Meja ${number} dihapus.`);
                 loadTables();
             });
     }
 
     loadTables();
 </script>
+<script src="/demo-adapter.js"></script>
 </body>
 </html>

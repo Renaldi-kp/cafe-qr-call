@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -176,13 +176,13 @@
 <div class="wrap">
     <div class="topbar">
         <div class="title-group">
-            <h1>🛎️ Antrean Panggilan Meja</h1>
+            <h1>??? Antrean Panggilan Meja</h1>
             <p>Notifikasi real-time untuk layanan meja kafe</p>
         </div>
         <div class="actions">
-            <a class="nav-btn" href="/admin.html">🪑 Kelola Meja</a>
-            <a class="nav-btn" href="/qr.html">📱 QR Code</a>
-            <button class="btn-audio" id="audioBtn" onclick="enableAudio()">🔇 Aktifkan Suara</button>
+            <a class="nav-btn" href="/admin.html">?? Kelola Meja</a>
+            <a class="nav-btn" href="/qr.html">?? QR Code</a>
+            <button class="btn-audio" id="audioBtn" onclick="enableAudio()">?? Aktifkan Suara</button>
         </div>
     </div>
 
@@ -201,8 +201,8 @@
 
     <div class="history-section">
         <div class="history-head">
-            <h2>📜 Riwayat Panggilan Terbaru</h2>
-            <button class="btn-refresh" onclick="loadHistory()">↻ Refresh Riwayat</button>
+            <h2>?? Riwayat Panggilan Terbaru</h2>
+            <button class="btn-refresh" onclick="loadHistory()">? Refresh Riwayat</button>
         </div>
         <div class="table-wrap">
             <table>
@@ -230,15 +230,15 @@
     let audioEnabled = false;
 
     const labels = {
-        'CALL_WAITER': '🔔 Panggil Waitress',
-        'REQUEST_BILL': '🧾 Minta Bill',
-        'EXTRA_ITEMS': '🍴 Minta Tambahan'
+        'CALL_WAITER': '?? Panggil Waitress',
+        'REQUEST_BILL': '?? Minta Bill',
+        'EXTRA_ITEMS': '?? Minta Tambahan'
     };
 
     function enableAudio() {
         audioEnabled = true;
         const btn = document.getElementById('audioBtn');
-        btn.innerText = '🔊 Suara Aktif';
+        btn.innerText = '?? Suara Aktif';
         btn.style.background = '#16a34a';
         playBeep();
     }
@@ -290,7 +290,7 @@
             </div>
             <div class="req-type">${labels[call.request_type] || call.request_type}</div>
             <div class="notes">Catatan: ${call.notes || '-'}</div>
-            <button class="btn-done" id="btn-${call.id}" onclick="completeCall(${call.id})">✓ Selesai Ditangani</button>
+            <button class="btn-done" id="btn-${call.id}" onclick="completeCall(${call.id})">? Selesai Ditangani</button>
         `;
         callList.prepend(div);
         updateActiveCount();
@@ -354,5 +354,6 @@
             .catch(err => console.error('Gagal update status:', err));
     }
 </script>
+<script src="/demo-adapter.js"></script>
 </body>
 </html>
