@@ -1,0 +1,358 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Waitress</title>
+    <style>
+        :root {
+            --bg: #0b0d12;
+            --surface: #131720;
+            --card: #191e2a;
+            --border: #262d3d;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --orange: #f97316;
+            --green: #22c55e;
+            --blue: #3b82f6;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+        }
+        .wrap { max-width: 1120px; margin: 0 auto; }
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 18px 22px;
+            border-radius: 18px;
+        }
+        .title-group h1 { margin: 0; font-size: 21px; }
+        .title-group p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .nav-btn {
+            text-decoration: none;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .nav-btn:hover { border-color: #4b5563; }
+        .btn-audio {
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin: 18px 0 22px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+        }
+        .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-val { font-size: 28px; font-weight: 800; margin-top: 6px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 16px;
+        }
+        .call-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--orange);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.65);
+        }
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+        .table-num { font-size: 24px; font-weight: 800; color: #fdba74; }
+        .time-badge {
+            font-size: 12px;
+            color: var(--muted);
+            background: var(--surface);
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+        .req-type { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+        .notes {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #d1d5db;
+            margin-bottom: 14px;
+            word-break: break-word;
+        }
+        .btn-done {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: var(--green);
+            color: #052e16;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-done:hover { filter: brightness(1.05); }
+        .empty {
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+            padding: 36px 20px;
+            text-align: center;
+            color: var(--muted);
+            grid-column: 1 / -1;
+        }
+        .history-section {
+            margin-top: 32px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+        }
+        .history-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .history-head h2 { margin: 0; font-size: 17px; }
+        .btn-refresh {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+        .pill {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .pill-pending { background: rgba(249, 115, 22, 0.18); color: #fdba74; }
+        .pill-done { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="topbar">
+        <div class="title-group">
+            <h1>🛎️ Antrean Panggilan Meja</h1>
+            <p>Notifikasi real-time untuk layanan meja kafe</p>
+        </div>
+        <div class="actions">
+            <a class="nav-btn" href="/admin.html">🪑 Kelola Meja</a>
+            <a class="nav-btn" href="/qr.html">📱 QR Code</a>
+            <button class="btn-audio" id="audioBtn" onclick="enableAudio()">🔇 Aktifkan Suara</button>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-label">Panggilan Aktif</div>
+            <div class="stat-val" id="activeCount" style="color:#fdba74;">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Selesai Ditangani</div>
+            <div class="stat-val" id="completedCount" style="color:#86efac;">0</div>
+        </div>
+    </div>
+
+    <div class="grid" id="callList"></div>
+
+    <div class="history-section">
+        <div class="history-head">
+            <h2>📜 Riwayat Panggilan Terbaru</h2>
+            <button class="btn-refresh" onclick="loadHistory()">↻ Refresh Riwayat</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Meja</th>
+                        <th>Kebutuhan</th>
+                        <th>Catatan</th>
+                        <th>Status</th>
+                        <th>Masuk</th>
+                        <th>Selesai</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    const callList = document.getElementById('callList');
+    const historyBody = document.getElementById('historyBody');
+    let audioEnabled = false;
+
+    const labels = {
+        'CALL_WAITER': '🔔 Panggil Waitress',
+        'REQUEST_BILL': '🧾 Minta Bill',
+        'EXTRA_ITEMS': '🍴 Minta Tambahan'
+    };
+
+    function enableAudio() {
+        audioEnabled = true;
+        const btn = document.getElementById('audioBtn');
+        btn.innerText = '🔊 Suara Aktif';
+        btn.style.background = '#16a34a';
+        playBeep();
+    }
+
+    function playBeep() {
+        if (!audioEnabled) return;
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.28);
+    }
+
+    function updateActiveCount() {
+        const cards = callList.querySelectorAll('.call-card');
+        document.getElementById('activeCount').innerText = cards.length;
+        if (cards.length === 0 && !document.getElementById('emptyState')) {
+            const empty = document.createElement('div');
+            empty.className = 'empty';
+            empty.id = 'emptyState';
+            empty.innerText = 'Tidak ada panggilan aktif saat ini. Semua meja aman!';
+            callList.appendChild(empty);
+        } else if (cards.length > 0) {
+            const empty = document.getElementById('emptyState');
+            if (empty) empty.remove();
+        }
+    }
+
+    function removeCard(id) {
+        const el = document.getElementById(`call-${id}`);
+        if (el) el.remove();
+        updateActiveCount();
+    }
+
+    function renderCard(call) {
+        if (document.getElementById(`call-${call.id}`)) return;
+        const empty = document.getElementById('emptyState');
+        if (empty) empty.remove();
+
+        const div = document.createElement('div');
+        div.className = 'call-card';
+        div.id = `call-${call.id}`;
+        div.innerHTML = `
+            <div class="card-top">
+                <span class="table-num">MEJA ${call.table_number}</span>
+                <span class="time-badge">${call.created_at}</span>
+            </div>
+            <div class="req-type">${labels[call.request_type] || call.request_type}</div>
+            <div class="notes">Catatan: ${call.notes || '-'}</div>
+            <button class="btn-done" id="btn-${call.id}" onclick="completeCall(${call.id})">✓ Selesai Ditangani</button>
+        `;
+        callList.prepend(div);
+        updateActiveCount();
+    }
+
+    function loadHistory() {
+        fetch('/api/calls/history')
+            .then(res => res.json())
+            .then(rows => {
+                const doneTotal = rows.filter(r => r.status === 'COMPLETED').length;
+                document.getElementById('completedCount').innerText = doneTotal;
+
+                historyBody.innerHTML = '';
+                if (!rows.length) {
+                    historyBody.innerHTML = '<tr><td colspan="6" style="color:#9ca3af;">Belum ada riwayat panggilan.</td></tr>';
+                    return;
+                }
+                rows.slice(0, 15).forEach(r => {
+                    const isDone = r.status === 'COMPLETED';
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>MEJA ${r.table_number}</strong></td>
+                        <td>${labels[r.request_type] || r.request_type}</td>
+                        <td>${r.notes || '-'}</td>
+                        <td><span class="pill ${isDone ? 'pill-done' : 'pill-pending'}">${isDone ? 'SELESAI' : 'AKTIF'}</span></td>
+                        <td>${r.created_at || '-'}</td>
+                        <td>${r.resolved_at || '-'}</td>
+                    `;
+                    historyBody.appendChild(tr);
+                });
+            });
+    }
+
+    fetch('/api/calls')
+        .then(res => res.json())
+        .then(data => {
+            data.reverse().forEach(renderCard);
+            updateActiveCount();
+        });
+
+    loadHistory();
+
+    socket.on('new_call', (call) => {
+        renderCard(call);
+        playBeep();
+        loadHistory();
+    });
+
+    socket.on('call_completed', (id) => {
+        removeCard(id);
+        loadHistory();
+    });
+
+    function completeCall(id) {
+        const btn = document.getElementById(`btn-${id}`);
+        if (btn) btn.disabled = true;
+        removeCard(id);
+
+        fetch(`/api/call/${id}/complete`, { method: 'POST' })
+            .then(() => loadHistory())
+            .catch(err => console.error('Gagal update status:', err));
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Meja Kafe</title>
+    <style>
+        :root {
+            --bg: #f4f5f8;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+        }
+        .container { max-width: 860px; margin: 0 auto; }
+        .top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .top h1 { margin: 0; font-size: 22px; }
+        .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+        .nav-links a {
+            text-decoration: none;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 10px 25px -15px rgba(17, 24, 39, 0.12);
+            margin-bottom: 18px;
+        }
+        .card h2 { margin: 0 0 14px; font-size: 16px; }
+        .form-row { display: flex; gap: 10px; }
+        input {
+            flex: 1;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus { border-color: var(--text); }
+        button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-add { background: var(--text); color: #fff; }
+        .btn-del { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 7px 12px; }
+        .btn-link {
+            background: #f3f4f6;
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 7px 12px;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
+        th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+        code { background: #f3f4f6; padding: 4px 8px; border-radius: 6px; font-size: 12px; }
+        .msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top">
+        <h1>🪑 Manajemen Meja Kafe</h1>
+        <div class="nav-links">
+            <a href="/qr.html">📱 Lihat & Cetak QR</a>
+            <a href="/waitress.html">🛎️ Dashboard Waitress</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Tambah Meja Baru</h2>
+        <form class="form-row" onsubmit="addTable(event)">
+            <input type="text" id="tableNumber" placeholder="Contoh: 06, 07, atau VIP-1" required>
+            <button type="submit" class="btn-add">+ Tambah Meja</button>
+        </form>
+        <div class="msg" id="msgBox"></div>
+    </div>
+
+    <div class="card">
+        <h2>Daftar Meja Aktif</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>No. Meja</th>
+                    <th>Token QR</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const msgBox = document.getElementById('msgBox');
+    const tableBody = document.getElementById('tableBody');
+
+    function showMsg(text, isError = false) {
+        msgBox.style.color = isError ? '#b91c1c' : '#15803d';
+        msgBox.innerText = text;
+    }
+
+    function loadTables() {
+        fetch('/api/tables')
+            .then(res => res.json())
+            .then(rows => {
+                tableBody.innerHTML = '';
+                if (!rows.length) {
+                    tableBody.innerHTML = '<tr><td colspan="3" style="color:#6b7280;">Belum ada meja terdaftar.</td></tr>';
+                    return;
+                }
+                rows.forEach(t => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>MEJA ${t.table_number}</strong></td>
+                        <td><code>${t.qr_token}</code></td>
+                        <td style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <a class="btn-link" href="/customer.html?token=${t.qr_token}" target="_blank">Buka Link</a>
+                            <button class="btn-del" onclick="deleteTable(${t.id}, '${t.table_number}')">Hapus</button>
+                        </td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            });
+    }
+
+    function addTable(e) {
+        e.preventDefault();
+        const input = document.getElementById('tableNumber');
+        const table_number = input.value.trim();
+        if (!table_number) return;
+
+        fetch('/api/tables', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ table_number })
+        })
+        .then(async res => {
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Gagal menambah meja');
+            input.value = '';
+            showMsg(`✅ Meja "${table_number}" ditambahkan & QR siap dicetak.`);
+            loadTables();
+        })
+        .catch(err => showMsg(`❌ ${err.message}`, true));
+    }
+
+    function deleteTable(id, number) {
+        if (!confirm(`Hapus Meja ${number}?`)) return;
+        fetch(`/api/tables/${id}`, { method: 'DELETE' })
+            .then(res => res.json())
+            .then(() => {
+                showMsg(`🗑️ Meja ${number} dihapus.`);
+                loadTables();
+            });
+    }
+
+    loadTables();
+</script>
+</body>
+</html>
