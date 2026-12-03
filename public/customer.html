@@ -180,15 +180,15 @@
 
     <div class="btn-grid">
         <button class="action-btn btn-primary" onclick="sendCall('CALL_WAITER')">
-            <span>?? Panggil Waitress</span>
+            <span>🔔 Panggil Waitress</span>
             <span>?</span>
         </button>
         <button class="action-btn btn-secondary" onclick="sendCall('REQUEST_BILL')">
-            <span>?? Minta Bill / Pembayaran</span>
+            <span>🧾 Minta Bill / Pembayaran</span>
             <span>?</span>
         </button>
         <button class="action-btn btn-secondary" onclick="sendCall('EXTRA_ITEMS')">
-            <span>?? Minta Alat Makan / Tambahan</span>
+            <span>🍽️ Minta Alat Makan / Tambahan</span>
             <span>?</span>
         </button>
     </div>
@@ -256,11 +256,11 @@
             document.getElementById('notes').value = '';
 
             let sisa = 15;
-            showStatus(`? Panggilan terkirim! Tunggu sebentar ya (${sisa}d).`);
+            showStatus(`✅ Panggilan terkirim! Tunggu sebentar ya (${sisa}d).`);
             const timer = setInterval(() => {
                 sisa -= 1;
                 if (sisa > 0) {
-                    showStatus(`? Panggilan terkirim! Tunggu sebentar ya (${sisa}d).`);
+                    showStatus(`✅ Panggilan terkirim! Tunggu sebentar ya (${sisa}d).`);
                 } else {
                     clearInterval(timer);
                     statusBox.style.display = 'none';
