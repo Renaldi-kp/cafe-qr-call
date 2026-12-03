@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -95,7 +95,8 @@
 
     <div class="grid" id="qrGrid"></div>
 
-    <script>
+    <script src="/demo-adapter.js"></script>
+<script>
         fetch('/api/qr-codes')
             .then(res => res.json())
             .then(data => {
@@ -113,6 +114,5 @@
                 });
             });
     </script>
-<script src="/demo-adapter.js"></script>
 </body>
 </html>
