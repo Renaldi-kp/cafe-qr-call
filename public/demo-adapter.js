@@ -1,12 +1,59 @@
 (function () {
-  const STORAGE_TABLES = 'cafe_qr_demo_tables_v1';
-  const STORAGE_CALLS = 'cafe_qr_demo_calls_v1';
-  const CHANNEL_NAME = 'cafe_qr_demo_channel_v1';
+  const STORAGE_TABLES = 'cafe_qr_demo_tables_v2';
+  const STORAGE_CALLS = 'cafe_qr_demo_calls_v2';
+  const CHANNEL_NAME = 'cafe_qr_demo_channel_v2';
+
+  function makeToken(tableNumber) {
+    const rand = Math.random().toString(36).substring(2, 7);
+    return `tbl-${String(tableNumber).trim().toLowerCase().replace(/\s+/g, '-')}-${rand}`;
+  }
+
+  function makeQrDataUrl(text) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+      <rect width="180" height="180" fill="#ffffff"/>
+      <rect x="12" y="12" width="44" height="44" fill="none" stroke="#111827" stroke-width="6"/>
+      <rect x="24" y="24" width="20" height="20" fill="#111827"/>
+      <rect x="124" y="12" width="44" height="44" fill="none" stroke="#111827" stroke-width="6"/>
+      <rect x="136" y="24" width="20" height="20" fill="#111827"/>
+      <rect x="12" y="124" width="44" height="44" fill="none" stroke="#111827" stroke-width="6"/>
+      <rect x="24" y="136" width="20" height="20" fill="#111827"/>
+      <rect x="72" y="20" width="12" height="12" fill="#111827"/>
+      <rect x="92" y="32" width="12" height="12" fill="#111827"/>
+      <rect x="72" y="52" width="12" height="12" fill="#111827"/>
+      <rect x="24" y="74" width="14" height="12" fill="#111827"/>
+      <rect x="52" y="88" width="14" height="12" fill="#111827"/>
+      <rect x="76" y="76" width="28" height="28" fill="none" stroke="#111827" stroke-width="5"/>
+      <rect x="85" y="85" width="10" height="10" fill="#111827"/>
+      <rect x="120" y="76" width="14" height="12" fill="#111827"/>
+      <rect x="144" y="92" width="16" height="12" fill="#111827"/>
+      <rect x="76" y="120" width="12" height="16" fill="#111827"/>
+      <rect x="98" y="132" width="16" height="12" fill="#111827"/>
+      <rect x="124" y="122" width="14" height="14" fill="#111827"/>
+      <rect x="146" y="142" width="16" height="16" fill="#111827"/>
+      <text x="90" y="173" text-anchor="middle" font-family="monospace" font-size="9" fill="#374151">${String(text).slice(0, 22)}</text>
+    </svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function enrichTable(t) {
+    const num = String(t.table_number ?? t.number ?? '').trim();
+    const token = t.qr_token || t.token || makeToken(num || 'table');
+    const url = `${window.location.origin}/customer.html?token=${encodeURIComponent(token)}`;
+    return {
+      ...t,
+      id: t.id ?? Date.now(),
+      table_number: num,
+      qr_token: token,
+      token,
+      url,
+      qrDataUrl: t.qrDataUrl || makeQrDataUrl(url)
+    };
+  }
 
   const defaultTables = [
-    { id: 'tbl-01', table_number: '1', token: 'tbl-01-x9a8b' },
-    { id: 'tbl-02', table_number: '2', token: 'tbl-02-k4m2p' },
-    { id: 'tbl-03', table_number: '3', token: 'tbl-03-z7q1w' }
+    enrichTable({ id: 1, table_number: '01', qr_token: 'tbl-01-demo1' }),
+    enrichTable({ id: 2, table_number: '02', qr_token: 'tbl-02-demo2' }),
+    enrichTable({ id: 3, table_number: '03', qr_token: 'tbl-03-demo3' })
   ];
 
   const channel = typeof BroadcastChannel !== 'undefined'
@@ -42,19 +89,21 @@
     const raw = localStorage.getItem(STORAGE_TABLES);
     if (!raw) {
       localStorage.setItem(STORAGE_TABLES, JSON.stringify(defaultTables));
-      return [...defaultTables];
+      return defaultTables.map(enrichTable);
     }
     try {
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [...defaultTables];
+      return Array.isArray(parsed) ? parsed.map(enrichTable) : defaultTables.map(enrichTable);
     } catch (_) {
-      return [...defaultTables];
+      return defaultTables.map(enrichTable);
     }
   }
 
   function saveTables(tables) {
-    localStorage.setItem(STORAGE_TABLES, JSON.stringify(tables));
-    emitLocal('tables_updated', tables);
+    const normalized = tables.map(enrichTable);
+    localStorage.setItem(STORAGE_TABLES, JSON.stringify(normalized));
+    emitLocal('tables_updated', normalized);
+    return normalized;
   }
 
   function getCalls() {
@@ -70,11 +119,6 @@
 
   function saveCalls(calls) {
     localStorage.setItem(STORAGE_CALLS, JSON.stringify(calls));
-  }
-
-  function makeToken(tableNumber) {
-    const rand = Math.random().toString(36).substring(2, 7);
-    return `tbl-${String(tableNumber).trim().toLowerCase().replace(/\s+/g, '-')}-${rand}`;
   }
 
   function jsonResponse(data, status = 200) {
@@ -95,26 +139,24 @@
     }
 
     if (path === '/api/tables' && method === 'POST') {
-      const tables = getTables();
       const tableNumber = String(body.table_number ?? body.number ?? body.tableNumber ?? '').trim();
       if (!tableNumber) {
         return jsonResponse({ error: 'Nomor meja wajib diisi' }, 400);
       }
-      const newTable = {
-        id: `tbl-${Date.now()}`,
+      const created = enrichTable({
+        id: Date.now(),
         table_number: tableNumber,
-        token: body.token || makeToken(tableNumber)
-      };
-      tables.push(newTable);
-      saveTables(tables);
-      return jsonResponse(newTable, 201);
+        qr_token: body.qr_token || body.token || makeToken(tableNumber)
+      });
+      const updated = saveTables([...getTables(), created]);
+      return jsonResponse(updated.find((t) => t.id === created.id) || created, 201);
     }
 
     const delMatch = path.match(/^\/api\/tables\/([^/]+)$/);
     if (delMatch && method === 'DELETE') {
       const target = decodeURIComponent(delMatch[1]);
       const filtered = getTables().filter(
-        (t) => String(t.id) !== target && String(t.token) !== target && String(t.table_number) !== target
+        (t) => String(t.id) !== target && String(t.qr_token) !== target && String(t.table_number) !== target
       );
       saveTables(filtered);
       return jsonResponse({ success: true });
@@ -123,7 +165,9 @@
     const tblTokenMatch = path.match(/^\/api\/table\/([^/]+)$/);
     if (tblTokenMatch && method === 'GET') {
       const token = decodeURIComponent(tblTokenMatch[1]);
-      const found = getTables().find((t) => t.token === token || t.table_number === token);
+      const found = getTables().find(
+        (t) => t.qr_token === token || t.token === token || String(t.table_number) === token
+      );
       if (!found) {
         return jsonResponse({ error: 'Meja tidak ditemukan' }, 404);
       }
@@ -132,20 +176,15 @@
 
     if (path === '/api/qr-codes' && method === 'GET') {
       const tables = getTables();
-      const origin = window.location.origin;
       return jsonResponse({
-        baseUrl: origin,
+        baseUrl: window.location.origin,
         ip: window.location.hostname,
-        tables: tables.map((t) => ({
-          ...t,
-          url: `${origin}/customer.html?token=${encodeURIComponent(t.token)}`
-        }))
+        tables
       });
     }
 
     if (path === '/api/calls' && method === 'GET') {
-      const active = getCalls().filter((c) => c.status !== 'completed');
-      return jsonResponse(active);
+      return jsonResponse(getCalls().filter((c) => c.status !== 'completed'));
     }
 
     if (path === '/api/calls/history' && method === 'GET') {
@@ -155,13 +194,13 @@
     if (path === '/api/call' && method === 'POST') {
       const tables = getTables();
       const table = tables.find(
-        (t) => t.token === body.token || String(t.table_number) === String(body.table_number)
+        (t) => t.qr_token === body.token || t.token === body.token || String(t.table_number) === String(body.table_number)
       );
       const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       const newCall = {
-        id: `call-${Date.now()}`,
+        id: Date.now(),
         table_number: body.table_number || (table ? table.table_number : '?'),
-        token: body.token || (table ? table.token : ''),
+        qr_token: body.token || (table ? table.qr_token : ''),
         need: body.need || body.reason || body.type || 'Panggil Waitress',
         note: body.note || '',
         status: 'active',
