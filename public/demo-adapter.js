@@ -3,28 +3,13 @@
   const STORAGE_CALLS = 'cafe_qr_demo_calls_v2';
   const CHANNEL_NAME = 'cafe_qr_demo_channel_v2';
 
-  // Load real QR generator library if not yet present
-  if (typeof window.QRCode === 'undefined') {
-    const qrScript = document.createElement('script');
-    qrScript.src = 'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js';
-    qrScript.async = false;
-    document.head.appendChild(qrScript);
-  }
-
   function makeToken(tableNumber) {
     const rand = Math.random().toString(36).substring(2, 7);
     return `tbl-${String(tableNumber).trim().toLowerCase().replace(/\s+/g, '-')}-${rand}`;
   }
 
-  function makeFallbackQrDataUrl(text) {
-    const safe = String(text).replace(/[<>&"]/g, '');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
-      <rect width="180" height="180" fill="#ffffff"/>
-      <rect x="16" y="16" width="148" height="148" fill="none" stroke="#111827" stroke-width="4"/>
-      <text x="90" y="84" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#111827">QR CODE</text>
-      <text x="90" y="106" text-anchor="middle" font-family="monospace" font-size="9" fill="#374151">${safe.slice(0, 26)}</text>
-    </svg>`;
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  function makeRealQrUrl(text) {
+    return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(String(text))}`;
   }
 
   function enrichTable(t) {
@@ -38,7 +23,7 @@
       qr_token: token,
       token,
       url,
-      qrDataUrl: makeFallbackQrDataUrl(url)
+      qrDataUrl: makeRealQrUrl(url)
     };
   }
 
