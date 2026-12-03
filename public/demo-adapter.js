@@ -179,6 +179,7 @@
       return jsonResponse({
         baseUrl: window.location.origin,
         ip: window.location.hostname,
+        detectedIp: window.location.hostname,
         tables
       });
     }
@@ -250,35 +251,4 @@
       const contentType = res.headers.get('content-type') || '';
       if (res.status >= 500 || (res.status === 404 && !contentType.includes('application/json'))) {
         backendAvailable = false;
-        const demoRes = await handleDemoApi(urlStr, init);
-        if (demoRes) return demoRes;
-      } else {
-        backendAvailable = true;
-      }
-      return res;
-    } catch (_) {
-      backendAvailable = false;
-      const demoRes = await handleDemoApi(urlStr, init);
-      if (demoRes) return demoRes;
-      throw _;
-    }
-  };
-
-  window.io = function () {
-    const useDemoSocket = window.location.hostname.endsWith('.vercel.app') || backendAvailable === false;
-    if (!useDemoSocket && typeof window.__realIo === 'function') {
-      return window.__realIo();
-    }
-    return {
-      on(event, cb) {
-        if (!listeners[event]) listeners[event] = [];
-        listeners[event].push(cb);
-      },
-      emit(event, data) {
-        emitLocal(event, data);
-      },
-      off() {},
-      disconnect() {}
-    };
-  };
-})();
+        const demo
