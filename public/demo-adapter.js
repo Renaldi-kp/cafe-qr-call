@@ -4,7 +4,7 @@
   const HAS_SUPABASE =
     SUPABASE_URL.startsWith('https://') &&
     SUPABASE_KEY.length > 15 &&
-    !SUPABASE_KEY.includes('<PUBLISHABLE_KEY_LU>');
+    !SUPABASE_KEY.includes('sb_publishable_qQiSUuMBC9x1FpDiNx_BLw_B51_YzWY');
 
   const STORAGE_TABLES = 'cafe_qr_demo_tables_v2';
   const STORAGE_CALLS = 'cafe_qr_demo_calls_v2';
@@ -12,11 +12,11 @@
 
   function makeToken(tableNumber) {
     const rand = Math.random().toString(36).substring(2, 7);
-    return 	bl--;
+    return `tbl-${String(tableNumber).trim().toLowerCase().replace(/\s+/g, '-')}-${rand}`;
   }
 
   function makeRealQrUrl(text) {
-    return https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=;
+    return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(String(text))}`;
   }
 
   function inferTableNumberFromToken(token) {
@@ -28,7 +28,7 @@
   function enrichTable(t) {
     const num = String(t.table_number ?? t.number ?? '').trim();
     const token = t.qr_token || t.token || makeToken(num || 'table');
-    const url = ${window.location.origin}/customer.html?token=;
+    const url = `${window.location.origin}/customer.html?token=${encodeURIComponent(token)}`;
     return {
       ...t,
       id: t.id ?? Date.now(),
@@ -78,11 +78,11 @@
   const origFetch = window.fetch.bind(window);
 
   async function sbRequest(endpoint, options = {}) {
-    const res = await origFetch(${SUPABASE_URL}/rest/v1/, {
+    const res = await origFetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, {
       ...options,
       headers: {
         apikey: SUPABASE_KEY,
-        Authorization: Bearer ,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
         'Content-Type': 'application/json',
         Prefer: 'return=representation',
         ...(options.headers || {})
@@ -90,7 +90,7 @@
     });
     if (!res.ok) {
       const errText = await res.text();
-      throw new Error(errText || Supabase error );
+      throw new Error(errText || `Supabase error ${res.status}`);
     }
     const text = await res.text();
     return text ? JSON.parse(text) : null;
@@ -209,7 +209,7 @@
       const target = decodeURIComponent(delMatch[1]);
       if (HAS_SUPABASE) {
         const enc = encodeURIComponent(target);
-        await sbRequest(cafe_tables?or=(id.eq.,qr_token.eq.,table_number.eq.), {
+        await sbRequest(`cafe_tables?or=(id.eq.${enc},qr_token.eq.${enc},table_number.eq.${enc})`, {
           method: 'DELETE'
         });
         emitLocal('tables_updated', await fetchTablesFromStore());
@@ -306,7 +306,7 @@
       const id = decodeURIComponent(completeMatch[1]);
       const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       if (HAS_SUPABASE) {
-        await sbRequest(cafe_calls?id=eq., {
+        await sbRequest(`cafe_calls?id=eq.${encodeURIComponent(id)}`, {
           method: 'PATCH',
           body: JSON.stringify({ status: 'COMPLETED', completed_at: now })
         });
