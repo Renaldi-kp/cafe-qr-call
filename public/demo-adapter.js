@@ -12,6 +12,12 @@
     return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(String(text))}`;
   }
 
+  function inferTableNumberFromToken(token) {
+    const match = String(token || '').match(/^tbl-([a-z0-9-]+?)-[a-z0-9]{4,7}$/i);
+    if (!match) return null;
+    return match[1].replace(/-/g, ' ').toUpperCase();
+  }
+
   function enrichTable(t) {
     const num = String(t.table_number ?? t.number ?? '').trim();
     const token = t.qr_token || t.token || makeToken(num || 'table');
@@ -19,7 +25,7 @@
     return {
       ...t,
       id: t.id ?? Date.now(),
-      table_number: num,
+      table_number: num || inferTableNumberFromToken(token) || '01',
       qr_token: token,
       token,
       url,
@@ -155,9 +161,20 @@
     const tblTokenMatch = path.match(/^\/api\/table\/([^/]+)$/);
     if (tblTokenMatch && method === 'GET') {
       const token = decodeURIComponent(tblTokenMatch[1]);
-      const found = getTables().find(
+      const tables = getTables();
+      let found = tables.find(
         (t) => t.qr_token === token || t.token === token || String(t.table_number) === token
       );
+      if (!found) {
+        const inferredNum = inferTableNumberFromToken(token);
+        if (inferredNum || token.startsWith('tbl-')) {
+          found = enrichTable({
+            id: Date.now(),
+            table_number: inferredNum || token,
+            qr_token: token
+          });
+        }
+      }
       if (!found) {
         return jsonResponse({ error: 'Meja tidak ditemukan' }, 404);
       }
@@ -187,12 +204,13 @@
       const table = tables.find(
         (t) => t.qr_token === body.token || t.token === body.token || String(t.table_number) === String(body.table_number)
       );
+      const inferredNum = body.table_number || (table ? table.table_number : inferTableNumberFromToken(body.token)) || '?';
       const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       const reqType = normalizeRequestType(body);
       const noteText = body.notes ?? body.note ?? '';
       const newCall = {
         id: Date.now(),
-        table_number: body.table_number || (table ? table.table_number : '?'),
+        table_number: inferredNum,
         qr_token: body.token || (table ? table.qr_token : ''),
         request_type: reqType,
         need: reqType,
