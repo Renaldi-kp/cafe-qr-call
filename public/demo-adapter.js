@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
   const STORAGE_TABLES = 'cafe_qr_demo_tables_v2';
   const STORAGE_CALLS = 'cafe_qr_demo_calls_v2';
   const CHANNEL_NAME = 'cafe_qr_demo_channel_v2';
@@ -251,4 +251,35 @@
       const contentType = res.headers.get('content-type') || '';
       if (res.status >= 500 || (res.status === 404 && !contentType.includes('application/json'))) {
         backendAvailable = false;
-        const demo
+        const demoRes = await handleDemoApi(urlStr, init);
+        if (demoRes) return demoRes;
+      } else {
+        backendAvailable = true;
+      }
+      return res;
+    } catch (_) {
+      backendAvailable = false;
+      const demoRes = await handleDemoApi(urlStr, init);
+      if (demoRes) return demoRes;
+      throw _;
+    }
+  };
+
+  window.io = function () {
+    const useDemoSocket = window.location.hostname.endsWith('.vercel.app') || backendAvailable === false;
+    if (!useDemoSocket && typeof window.__realIo === 'function') {
+      return window.__realIo();
+    }
+    return {
+      on(event, cb) {
+        if (!listeners[event]) listeners[event] = [];
+        listeners[event].push(cb);
+      },
+      emit(event, data) {
+        emitLocal(event, data);
+      },
+      off() {},
+      disconnect() {}
+    };
+  };
+})();
