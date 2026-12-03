@@ -1,6 +1,6 @@
 ﻿(function () {
   const SUPABASE_URL = "https://fxpcopoiqiowbsfchaap.supabase.co".replace(/\/+$/, '');
-  const SUPABASE_KEY = "<PUBLISHABLE_KEY_LU>";
+  const SUPABASE_KEY = "sb_publishable_qQiSUuMBC9x1FpDiNx_BLw_B51_YzWY";
   const HAS_SUPABASE =
     SUPABASE_URL.startsWith('https://') &&
     SUPABASE_KEY.length > 15 &&
