@@ -106,6 +106,19 @@
     return normalized;
   }
 
+  function normalizeRequestType(body) {
+    const raw = body.request_type ?? body.type ?? body.need ?? body.reason ?? 'CALL_WAITRESS';
+    const str = String(raw).trim();
+    if (!str) return 'CALL_WAITRESS';
+    if (str === 'CALL_WAITRESS' || str === 'REQUEST_BILL' || str === 'REQUEST_CUTLERY') {
+      return str;
+    }
+    const lower = str.toLowerCase();
+    if (lower.includes('bill') || lower.includes('bayar')) return 'REQUEST_BILL';
+    if (lower.includes('alat') || lower.includes('sendok') || lower.includes('tambahan')) return 'REQUEST_CUTLERY';
+    return str;
+  }
+
   function getCalls() {
     const raw = localStorage.getItem(STORAGE_CALLS);
     if (!raw) return [];
@@ -185,7 +198,7 @@
     }
 
     if (path === '/api/calls' && method === 'GET') {
-      return jsonResponse(getCalls().filter((c) => c.status !== 'completed'));
+      return jsonResponse(getCalls().filter((c) => c.status !== 'COMPLETED'));
     }
 
     if (path === '/api/calls/history' && method === 'GET') {
@@ -198,13 +211,17 @@
         (t) => t.qr_token === body.token || t.token === body.token || String(t.table_number) === String(body.table_number)
       );
       const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      const reqType = normalizeRequestType(body);
+      const noteText = body.notes ?? body.note ?? '';
       const newCall = {
         id: Date.now(),
         table_number: body.table_number || (table ? table.table_number : '?'),
         qr_token: body.token || (table ? table.qr_token : ''),
-        need: body.need || body.reason || body.type || 'Panggil Waitress',
-        note: body.note || '',
-        status: 'active',
+        request_type: reqType,
+        need: reqType,
+        notes: noteText,
+        note: noteText,
+        status: 'ACTIVE',
         created_at: now,
         completed_at: null
       };
@@ -220,7 +237,7 @@
       const id = decodeURIComponent(completeMatch[1]);
       const now = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       const calls = getCalls().map((c) =>
-        String(c.id) === id ? { ...c, status: 'completed', completed_at: now } : c
+        String(c.id) === id ? { ...c, status: 'COMPLETED', completed_at: now } : c
       );
       saveCalls(calls);
       emitLocal('call_completed', id);
@@ -231,7 +248,8 @@
   }
 
   const origFetch = window.fetch.bind(window);
-  let backendAvailable = null;
+  const isVercelDemo = window.location.hostname.endsWith('.vercel.app');
+  let backendAvailable = isVercelDemo ? false : null;
 
   window.fetch = async function (input, init) {
     const urlStr = typeof input === 'string' ? input : (input && input.url) || '';
@@ -266,7 +284,7 @@
   };
 
   window.io = function () {
-    const useDemoSocket = window.location.hostname.endsWith('.vercel.app') || backendAvailable === false;
+    const useDemoSocket = isVercelDemo || backendAvailable === false;
     if (!useDemoSocket && typeof window.__realIo === 'function') {
       return window.__realIo();
     }
