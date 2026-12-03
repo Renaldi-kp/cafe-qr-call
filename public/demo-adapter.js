@@ -3,34 +3,26 @@
   const STORAGE_CALLS = 'cafe_qr_demo_calls_v2';
   const CHANNEL_NAME = 'cafe_qr_demo_channel_v2';
 
+  // Load real QR generator library if not yet present
+  if (typeof window.QRCode === 'undefined') {
+    const qrScript = document.createElement('script');
+    qrScript.src = 'https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js';
+    qrScript.async = false;
+    document.head.appendChild(qrScript);
+  }
+
   function makeToken(tableNumber) {
     const rand = Math.random().toString(36).substring(2, 7);
     return `tbl-${String(tableNumber).trim().toLowerCase().replace(/\s+/g, '-')}-${rand}`;
   }
 
-  function makeQrDataUrl(text) {
+  function makeFallbackQrDataUrl(text) {
+    const safe = String(text).replace(/[<>&"]/g, '');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
       <rect width="180" height="180" fill="#ffffff"/>
-      <rect x="12" y="12" width="44" height="44" fill="none" stroke="#111827" stroke-width="6"/>
-      <rect x="24" y="24" width="20" height="20" fill="#111827"/>
-      <rect x="124" y="12" width="44" height="44" fill="none" stroke="#111827" stroke-width="6"/>
-      <rect x="136" y="24" width="20" height="20" fill="#111827"/>
-      <rect x="12" y="124" width="44" height="44" fill="none" stroke="#111827" stroke-width="6"/>
-      <rect x="24" y="136" width="20" height="20" fill="#111827"/>
-      <rect x="72" y="20" width="12" height="12" fill="#111827"/>
-      <rect x="92" y="32" width="12" height="12" fill="#111827"/>
-      <rect x="72" y="52" width="12" height="12" fill="#111827"/>
-      <rect x="24" y="74" width="14" height="12" fill="#111827"/>
-      <rect x="52" y="88" width="14" height="12" fill="#111827"/>
-      <rect x="76" y="76" width="28" height="28" fill="none" stroke="#111827" stroke-width="5"/>
-      <rect x="85" y="85" width="10" height="10" fill="#111827"/>
-      <rect x="120" y="76" width="14" height="12" fill="#111827"/>
-      <rect x="144" y="92" width="16" height="12" fill="#111827"/>
-      <rect x="76" y="120" width="12" height="16" fill="#111827"/>
-      <rect x="98" y="132" width="16" height="12" fill="#111827"/>
-      <rect x="124" y="122" width="14" height="14" fill="#111827"/>
-      <rect x="146" y="142" width="16" height="16" fill="#111827"/>
-      <text x="90" y="173" text-anchor="middle" font-family="monospace" font-size="9" fill="#374151">${String(text).slice(0, 22)}</text>
+      <rect x="16" y="16" width="148" height="148" fill="none" stroke="#111827" stroke-width="4"/>
+      <text x="90" y="84" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#111827">QR CODE</text>
+      <text x="90" y="106" text-anchor="middle" font-family="monospace" font-size="9" fill="#374151">${safe.slice(0, 26)}</text>
     </svg>`;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
@@ -46,7 +38,7 @@
       qr_token: token,
       token,
       url,
-      qrDataUrl: t.qrDataUrl || makeQrDataUrl(url)
+      qrDataUrl: makeFallbackQrDataUrl(url)
     };
   }
 
