@@ -95,7 +95,18 @@
 
     <div class="grid" id="qrGrid"></div>
 
-    <script src="/demo-adapter.js">
+    <script src="/demo-adapter.js"></script>
+<script>
+        fetch('/api/qr-codes')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('ipInfo').innerText = `
+                const grid = document.getElementById('qrGrid');
+                data.tables.forEach(t => {
+                    const card = document.createElement('div');
+                    card.className = 'qr-card';
+                    card.innerHTML = `
+                        <h3 style="margin:0 0 10px; font-size:17px;">MEJA ${t.table_number}</h3>
                         <img src="${t.qrDataUrl}" alt="QR Meja ${t.table_number}">
                         <div class="url-text">${t.url}</div>
                     `;
