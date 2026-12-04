@@ -284,13 +284,17 @@
       };
 
       if (HAS_SUPABASE) {
-        const inserted = await sbRequest('cafe_calls', {
-          method: 'POST',
-          body: JSON.stringify([payload])
-        });
-        const newCall = normalizeCallRow((inserted && inserted[0]) || { ...payload, id: Date.now() });
-        emitLocal('new_call', newCall);
-        return jsonResponse(newCall, 201);
+        try {
+          const inserted = await sbRequest('cafe_calls', {
+            method: 'POST',
+            body: JSON.stringify([payload])
+          });
+          const newCall = normalizeCallRow((inserted && inserted[0]) || { ...payload, id: Date.now() });
+          emitLocal('new_call', newCall);
+          return jsonResponse(newCall, 201);
+        } catch (err) {
+          return jsonResponse({ error: 'Gagal kirim ke Supabase: ' + (err.message || err) }, 500);
+        }
       }
 
       const newCall = normalizeCallRow({ ...payload, id: Date.now() });
@@ -381,7 +385,7 @@
           }
           lastSignature = sig;
         } catch (_) {}
-      }, 1800);
+      }, 1500);
     }
 
     return {
